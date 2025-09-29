@@ -1,0 +1,5 @@
+*.fd
+*.tar.gz
+*.iso
+*.out
+build/

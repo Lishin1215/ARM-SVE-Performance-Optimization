@@ -1,0 +1,216 @@
+void vector_add (float * a, float * b, float * c)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.12591>;
+    <D.12590>:
+    _1 = (long unsigned int) i;
+    _2 = _1 * 4;
+    _3 = a + _2;
+    _4 = *_3;
+    _5 = (long unsigned int) i;
+    _6 = _5 * 4;
+    _7 = b + _6;
+    _8 = *_7;
+    _9 = (long unsigned int) i;
+    _10 = _9 * 4;
+    _11 = c + _10;
+    _12 = _4 + _8;
+    *_11 = _12;
+    i = i + 1;
+    <D.12591>:
+    if (i <= 49999999) goto <D.12590>; else goto <D.12588>;
+    <D.12588>:
+  }
+}
+
+
+void vector_add_sve (float * a, float * b, float * c)
+{
+  {
+    int i;
+
+    i = 0;
+    goto <D.12605>;
+    <D.12604>:
+    {
+      svbool_t pg;
+      svfloat32_t va;
+      svfloat32_t vb;
+      svfloat32_t vc;
+
+      pg = svwhilelt_b32_s32 (i, 50000000);
+      _1 = (long unsigned int) i;
+      _2 = _1 * 4;
+      _3 = a + _2;
+      va = svld1_f32 (pg, _3);
+      _4 = (long unsigned int) i;
+      _5 = _4 * 4;
+      _6 = b + _5;
+      vb = svld1_f32 (pg, _6);
+      vc = svadd_f32_m (pg, va, vb);
+      _7 = (long unsigned int) i;
+      _8 = _7 * 4;
+      _9 = c + _8;
+      svst1_f32 (pg, _9, vc);
+    }
+    _10 = svcntw ();
+    _11 = (unsigned int) _10;
+    i.0_12 = (unsigned int) i;
+    _13 = _11 + i.0_12;
+    i = (int) _13;
+    <D.12605>:
+    if (i <= 49999999) goto <D.12604>; else goto <D.12602>;
+    <D.12602>:
+  }
+}
+
+
+double get_time_in_seconds ()
+{
+  double D.12642;
+  struct timespec ts;
+
+  try
+    {
+      clock_gettime (1, &ts);
+      _1 = ts.tv_sec;
+      _2 = (double) _1;
+      _3 = ts.tv_nsec;
+      _4 = (double) _3;
+      _5 = _4 / 1.0e+9;
+      D.12642 = _2 + _5;
+      return D.12642;
+    }
+  finally
+    {
+      ts = {CLOBBER(eol)};
+    }
+}
+
+
+int main ()
+{
+  int D.12649;
+
+  {
+    float * a;
+    float * b;
+    float * c;
+    float * d;
+    double start;
+    double end;
+    int same;
+
+    a = malloc (200000000);
+    b = malloc (200000000);
+    c = malloc (200000000);
+    d = malloc (200000000);
+    {
+      int i;
+
+      i = 0;
+      goto <D.12625>;
+      <D.12624>:
+      _1 = (long unsigned int) i;
+      _2 = _1 * 4;
+      _3 = a + _2;
+      _4 = (float) i;
+      *_3 = _4;
+      _5 = i * 2;
+      _6 = (long unsigned int) i;
+      _7 = _6 * 4;
+      _8 = b + _7;
+      _9 = (float) _5;
+      *_8 = _9;
+      i = i + 1;
+      <D.12625>:
+      if (i <= 49999999) goto <D.12624>; else goto <D.12622>;
+      <D.12622>:
+    }
+    start = get_time_in_seconds ();
+    {
+      int r;
+
+      r = 0;
+      goto <D.12629>;
+      <D.12628>:
+      vector_add (a, b, c);
+      r = r + 1;
+      <D.12629>:
+      if (r <= 99) goto <D.12628>; else goto <D.12626>;
+      <D.12626>:
+    }
+    end = get_time_in_seconds ();
+    _10 = end - start;
+    printf ("Time taken by regular vector_add: %f seconds\n", _10);
+    start = get_time_in_seconds ();
+    {
+      int r;
+
+      r = 0;
+      goto <D.12633>;
+      <D.12632>:
+      vector_add_sve (a, b, d);
+      r = r + 1;
+      <D.12633>:
+      if (r <= 99) goto <D.12632>; else goto <D.12630>;
+      <D.12630>:
+    }
+    end = get_time_in_seconds ();
+    _11 = end - start;
+    printf ("Time taken by vector_add_sve: %f seconds\n", _11);
+    same = 1;
+    {
+      int i;
+
+      i = 0;
+      goto <D.12637>;
+      <D.12636>:
+      _12 = (long unsigned int) i;
+      _13 = _12 * 4;
+      _14 = c + _13;
+      _15 = *_14;
+      _16 = (long unsigned int) i;
+      _17 = _16 * 4;
+      _18 = d + _17;
+      _19 = *_18;
+      if (_15 != _19) goto <D.12645>; else goto <D.12646>;
+      <D.12645>:
+      _20 = (long unsigned int) i;
+      _21 = _20 * 4;
+      _22 = c + _21;
+      _23 = *_22;
+      _24 = (double) _23;
+      _25 = (long unsigned int) i;
+      _26 = _25 * 4;
+      _27 = d + _26;
+      _28 = *_27;
+      _29 = (double) _28;
+      printf ("Mismatch at index %d: %f != %f\n", i, _24, _29);
+      same = 0;
+      goto <D.12634>;
+      <D.12646>:
+      i = i + 1;
+      <D.12637>:
+      if (i <= 49999999) goto <D.12636>; else goto <D.12634>;
+      <D.12634>:
+    }
+    if (same != 0) goto <D.12647>; else goto <D.12648>;
+    <D.12647>:
+    printf ("Results match!\n");
+    <D.12648>:
+    free (a);
+    free (b);
+    free (c);
+    free (d);
+    D.12649 = 0;
+    return D.12649;
+  }
+  D.12649 = 0;
+  return D.12649;
+}
+
+
